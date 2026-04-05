@@ -1,0 +1,102 @@
+# ================================================================
+#  UCF Constraints — Digital Locker Security System
+#  Board  : Digilent CMOD S6 (Spartan-6 XC6SLX4, TQG144)
+#  Tool   : Xilinx ISE 14.x
+#
+#  NOTE: All PIO pins below are the standard CMOD S6 header pins
+#        as listed in the official Digilent CMOD S6 Reference Manual.
+#        Wire your breadboard components to the matching header pins.
+# ================================================================
+
+# ----------------------------------------------------------------
+#  CLOCK — 12 MHz onboard oscillator (CMOD S6 fixed clock pin)
+# ----------------------------------------------------------------
+NET "clk"         LOC = "C10" | IOSTANDARD = LVCMOS33;
+NET "clk"         TNM_NET = "sys_clk";
+TIMESPEC TS_clk = PERIOD "sys_clk" 83.33 ns HIGH 50%;
+
+# ----------------------------------------------------------------
+#  TOGGLE SWITCHES — PIO pins 1..4
+#  Wiring: Switch COM → PIO pin, Switch terminal → 3.3V
+#          Also add 10kΩ pull-down from PIO pin to GND
+# ----------------------------------------------------------------
+NET "sw[0]"       LOC = "M2"  | IOSTANDARD = LVCMOS33 | PULLDOWN; # PIO1
+NET "sw[1]"       LOC = "N2"  | IOSTANDARD = LVCMOS33 | PULLDOWN; # PIO2
+NET "sw[2]"       LOC = "P2"  | IOSTANDARD = LVCMOS33 | PULLDOWN; # PIO3
+NET "sw[3]"       LOC = "P1"  | IOSTANDARD = LVCMOS33 | PULLDOWN; # PIO4
+
+# ----------------------------------------------------------------
+#  PUSH BUTTONS — PIO pins 5, 6, 7
+#  Wiring: One leg → PIO pin, Other leg → 3.3V
+#          Also add 10kΩ pull-down from PIO pin to GND
+# ----------------------------------------------------------------
+NET "btn_enter"   LOC = "R1"  | IOSTANDARD = LVCMOS33 | PULLDOWN; # PIO5
+NET "btn_set"     LOC = "T1"  | IOSTANDARD = LVCMOS33 | PULLDOWN; # PIO6
+NET "btn_reset"   LOC = "M3"  | IOSTANDARD = LVCMOS33 | PULLDOWN; # PIO7
+
+# ----------------------------------------------------------------
+#  RED LED — PIO8
+#  Wiring: PIO pin → 220Ω resistor → LED Anode → LED Cathode → GND
+# ----------------------------------------------------------------
+NET "led_wrong"   LOC = "L3"  | IOSTANDARD = LVCMOS33 | DRIVE = 8; # PIO8
+
+# ----------------------------------------------------------------
+#  BUZZER — PIO9
+#  Wiring: PIO pin → Buzzer (+) → Buzzer (-) → GND
+#  If buzzer draws >16mA use a BC547 NPN transistor:
+#    Base → 1kΩ → PIO pin
+#    Collector → Buzzer → 3.3V
+#    Emitter → GND
+# ----------------------------------------------------------------
+NET "buzzer"      LOC = "L4"  | IOSTANDARD = LVCMOS33 | DRIVE = 8; # PIO9
+
+# ----------------------------------------------------------------
+#  LCD DISPLAY (16x2, HD44780, 4-bit mode) — PIO10..PIO15
+#
+#  LCD Pin | Signal   | CMOD PIO | Notes
+#  --------|----------|----------|----------------------------
+#    1 VSS |  GND     |  GND     | LCD Ground
+#    2 VDD |  3.3V    |  3.3V    | LCD Power
+#    3 VO  |  Contrast|  POT     | 10kΩ pot between 3.3V & GND
+#    4 RS  |  lcd_rs  |  PIO10   |
+#    5 RW  |  lcd_rw  |  PIO11   | (can also just tie to GND)
+#    6 E   |  lcd_en  |  PIO12   |
+#   11 DB4 |  lcd_d[0]|  PIO13   |
+#   12 DB5 |  lcd_d[1]|  PIO14   |
+#   13 DB6 |  lcd_d[2]|  PIO15   |
+#   14 DB7 |  lcd_d[3]|  PIO16   |
+#   15 A   |  3.3V via 220Ω → backlight+
+#   16 K   |  GND → backlight-
+# ----------------------------------------------------------------
+NET "lcd_rs"      LOC = "M4"  | IOSTANDARD = LVCMOS33; # PIO10
+NET "lcd_rw"      LOC = "N4"  | IOSTANDARD = LVCMOS33; # PIO11
+NET "lcd_en"      LOC = "P4"  | IOSTANDARD = LVCMOS33; # PIO12
+NET "lcd_d[0]"    LOC = "R4"  | IOSTANDARD = LVCMOS33; # PIO13 = DB4
+NET "lcd_d[1]"    LOC = "T4"  | IOSTANDARD = LVCMOS33; # PIO14 = DB5
+NET "lcd_d[2]"    LOC = "R5"  | IOSTANDARD = LVCMOS33; # PIO15 = DB6
+NET "lcd_d[3]"    LOC = "T5"  | IOSTANDARD = LVCMOS33; # PIO16 = DB7
+
+# ----------------------------------------------------------------
+#  7-SEGMENT DISPLAY (Common Cathode) — PIO17..PIO23
+#
+#  Wiring each segment pin:
+#    FPGA PIO → 220Ω resistor → Segment pin on display
+#    Common Cathode pin → GND
+#
+#  Segment | Signal    | CMOD PIO
+#  --------|-----------|----------
+#    a     | seg[6]    | PIO17
+#    b     | seg[5]    | PIO18
+#    c     | seg[4]    | PIO19
+#    d     | seg[3]    | PIO20
+#    e     | seg[2]    | PIO21
+#    f     | seg[1]    | PIO22
+#    g     | seg[0]    | PIO23
+# ----------------------------------------------------------------
+NET "seg[6]"      LOC = "R6"  | IOSTANDARD = LVCMOS33 | DRIVE = 8; # PIO17 = a
+NET "seg[5]"      LOC = "T6"  | IOSTANDARD = LVCMOS33 | DRIVE = 8; # PIO18 = b
+NET "seg[4]"      LOC = "R7"  | IOSTANDARD = LVCMOS33 | DRIVE = 8; # PIO19 = c
+NET "seg[3]"      LOC = "T7"  | IOSTANDARD = LVCMOS33 | DRIVE = 8; # PIO20 = d
+NET "seg[2]"      LOC = "R8"  | IOSTANDARD = LVCMOS33 | DRIVE = 8; # PIO21 = e
+NET "seg[1]"      LOC = "T8"  | IOSTANDARD = LVCMOS33 | DRIVE = 8; # PIO22 = f
+NET "seg[0]"      LOC = "R9"  | IOSTANDARD = LVCMOS33 | DRIVE = 8; # PIO23 = g
